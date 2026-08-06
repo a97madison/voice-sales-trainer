@@ -1,0 +1,11 @@
+# D2D Sales Trainer worker. Serves the training UI (public/) and proxies Groq for the
+# homeowner roleplay + grading. Local: npx wrangler dev  ·  Deploy: npx wrangler deploy
+name = "d2d-sales-trainer"
+main = "worker/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true  # publishes to https://d2d-sales-trainer.<account>.workers.dev
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true  # worker runs on every request so /api/* + the mic Permissions-Policy apply

@@ -1,0 +1,15 @@
+# Copy to .dev.vars (gitignored) and paste your keys.
+
+# Required. The homeowner's brain + the grader. Free key: https://console.groq.com/keys
+GROQ_API_KEY=
+
+# Optional. The homeowner's voice. With neither key set, the app uses the browser's on-device
+# voice, which works but sounds synthetic.
+#   ElevenLabs: https://elevenlabs.io/app/settings/api-keys
+#   OpenAI:     https://platform.openai.com/api-keys
+ELEVENLABS_API_KEY=
+OPENAI_API_KEY=
+
+# Optional. Pins the voice provider: elevenlabs | openai | device.
+# Unset means "use whichever key is configured", preferring ElevenLabs.
+VOICE_PROVIDER=

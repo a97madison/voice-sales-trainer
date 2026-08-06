@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>D2D Sales Trainer</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <nav class="nav">
+      <div class="brand" data-go="#/"><span class="dot"></span> D2D Sales Trainer</div>
+      <div class="nav-links" id="navLinks"></div>
+      <span id="status"></span>
+    </nav>
+    <main id="screen"></main>
+  </div>
+
+  <div id="feedback" class="overlay" hidden>
+    <button id="fbClose" class="overlay-close" title="Close">&times;</button>
+    <div id="fbInner" class="overlay-inner"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
