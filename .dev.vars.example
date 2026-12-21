@@ -1,5 +1,9 @@
 # Copy to .dev.vars (gitignored) and paste your keys.
 
+# Required. The sign-in password for the whole site (any username). Unset means nobody gets in.
+# Use a long random one, plain letters and digits: openssl rand -hex 24
+TRAINER_PASSWORD=
+
 # Required. The homeowner's brain + the grader. Free key: https://console.groq.com/keys
 GROQ_API_KEY=
 

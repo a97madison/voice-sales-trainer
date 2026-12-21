@@ -3,11 +3,46 @@
 //   POST /api/grade      { transcript }                                                        -> graded JSON
 //   POST /api/voice      { text, personaId }                                                   -> audio/mpeg
 // Everything else is served from the static assets (the training UI). Mic is allowed on the app.
+// Every request, page or API, needs the TRAINER_PASSWORD secret first.
 import { homeownerPrompt, gradePrompt, coachPrompt } from "../public/prompt.js";
 import { PERSONA_MAP } from "../public/personas.js";
 
+// HTTP Basic sign-in against the TRAINER_PASSWORD secret; any username. No secret set means nobody gets in.
+async function signedIn(request, env) {
+  if (!env.TRAINER_PASSWORD) return false;
+  const [scheme, value] = (request.headers.get("authorization") || "").split(" ");
+  if (!/^basic$/i.test(scheme) || !value) return false;
+  let given;
+  try { given = atob(value); } catch { return false; }
+  given = given.slice(given.indexOf(":") + 1);
+  const hash = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  const [a, b] = await Promise.all([hash(given), hash(env.TRAINER_PASSWORD)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+// A browser that is signed in sends the password along with requests other sites trigger. Refuse those.
+const fromAnotherSite = (request) => /^(cross-site|same-site)$/.test(request.headers.get("sec-fetch-site") || "") &&
+  request.method !== "GET";
+
 export default {
   async fetch(request, env) {
+    // The whole site is private, so no path is checked here and no new route can be left open.
+    if (!(await signedIn(request, env))) {
+      return new Response("Sign in needed.", {
+        status: 401,
+        headers: { "www-authenticate": 'Basic realm="Sales trainer"', "cache-control": "no-store" },
+      });
+    }
+    if (fromAnotherSite(request)) return json({ error: "Not allowed." }, 403);
+    const res = await routes(request, env);
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  },
+};
+
+async function routes(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/api/homeowner") {
       if (request.method !== "POST") return withMic(json({ error: "POST only" }, 405));
@@ -26,8 +61,7 @@ export default {
       return withMic(await handleVoice(request, env));
     }
     return withMic(await env.ASSETS.fetch(request));
-  },
-};
+}
 
 async function handleHomeowner(request, env) {
   const d = await readJson(request);
